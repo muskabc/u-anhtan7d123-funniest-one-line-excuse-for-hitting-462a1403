@@ -1,19 +1,23 @@
-import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+import * as fs from "node:fs";
+import * as path from "node:path";
 
-const line =
-  "Please, five more minutes — I was just delivering the perfect comeback to an argument from 2019, and I can't let that guy win.";
+const excuse = [
+  "Five more minutes — my bed just filed for custody,",
+  "and sneaking out now would look terrible in court.",
+].join(" ");
 
-const outDir = "/output";
+const destination = path.join("/output", "entry.txt");
+
 try {
-  mkdirSync(outDir, { recursive: true });
+  fs.mkdirSync(path.dirname(destination), { recursive: true });
 } catch {
-  // Directory may already exist under another owner; writing is what matters.
+  // An existing output directory owned elsewhere is fine to write into.
 }
 
-const outFile = `${outDir}/entry.txt`;
-writeFileSync(outFile, line + "\n", { encoding: "utf8", mode: 0o644 });
+fs.writeFileSync(destination, `${excuse}\n`, "utf8");
+
 try {
-  chmodSync(outFile, 0o644);
+  fs.chmodSync(destination, 0o644);
 } catch {
-  // Best effort only; the file was already created world-readable.
+  // Permissions are best-effort; readability of the entry is the goal.
 }
